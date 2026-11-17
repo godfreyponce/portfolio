@@ -67,6 +67,9 @@ export const techIcons: Record<string, string> = {
   "terraria.wiki.gg": "/tech/wikigg.svg",
   Nemotron: "/tech/nvidia.svg",
   "Raspberry Pi": "/tech/raspberrypi.svg",
+  Chert: "/tech/chert.png",
+  LiveKit: "/tech/livekit.svg",
+  TypeScript: "/tech/typescript.svg",
 };
 
 // Section order and visitor-facing labels for /projects (#36). Copy mirrors the profile README;
@@ -79,6 +82,31 @@ export const GROUPS: { key: ProjectGroup; label: string; tab: string }[] = [
 ];
 
 export const projects: Project[] = [
+  {
+    title: "ITHACA",
+    description:
+      "A fighting game you play with your body through the webcam. When you get pinned, the game makes a real FaceTime call to a friend. An AI Quartermaster on the call shows them the fight, and whatever they hold up to the camera becomes a 3D weapon in your hands. I built the call agent: the FaceTime bridge, the live video relay, and the voice. Built at HackUTA 2026 with Adam Absa on the game, Abdul rahman Jaffal on body tracking, and Hesham on the server.",
+    shortDesc: "A webcam fighting game where a friend on FaceTime forges your weapons.",
+    cardUsesShortDesc: true,
+    group: "hackathons",
+    featured: true,
+    tags: ["Chert", "LiveKit", "ElevenLabs", "TypeScript"],
+    status: "hackathon",
+    date: "November 2026",
+    githubLink: "https://github.com/godfreyponce/hackuta-26",
+    devpostLink: "https://devpost.com/software/daddy",
+    videoUrl: "https://www.youtube.com/watch?v=2btQ1YJmPD8",
+    iconSrc: "/projects/ithaca/LOGO.png",
+    media: [
+      { type: "image", src: "/projects/ithaca/ithaca-cover.jpg", alt: "From a real test call. Left, the friend holds real chopsticks up to an iPhone. Right, the game turns them into a weapon mid-fight.", fit: "contain" },
+      { type: "youtube", src: "", videoId: "2btQ1YJmPD8" },
+      { type: "image", src: "/projects/ithaca/ithaca-pinned.jpg", alt: "Odysseus's men close in and the player is pinned. The Quartermaster's caption reads: Odysseus suited up for war, and he has Adam pinned. What weapon can you bring him?", fit: "contain" },
+      { type: "image", src: "/projects/ithaca/ithaca-call.jpg", alt: "The game places a real FaceTime call. The banner reads Warrior Godfrey is on the line, and the friend's live camera shows in the corner.", fit: "contain" },
+      { type: "image", src: "/projects/ithaca/ithaca-quartermaster.jpg", alt: "Left, the call as the friend's iPhone shows it: the Quartermaster sends the live game with a caption of what it says. Right, a generated face for the Quartermaster, not shown on this call.", fit: "contain" },
+      { type: "image", src: "/projects/ithaca/ithaca-weapon-in-hand.jpg", alt: "The friend's chopsticks as a 3D weapon in the player's hands, mid-fight. The Quartermaster says: Adam's pinned again! Warrior Godfrey, find him another weapon!", fit: "contain" },
+      { type: "image", src: "/projects/ithaca/ithaca-how-it-works.jpg", alt: "Frame from a motion graphic, not a screenshot: the Quartermaster places a FaceTime call through Chert, and the friend's iPhone rings.", fit: "contain" },
+    ],
+  },
   {
     title: "LAND",
     description:

@@ -11,6 +11,40 @@ scroll-driven stickman, scroll-stacking Lab cards, crossfading carousel, retina-
 images, GitHub contribution heatmap, brand icons on tech tags, Signal card removed.
 Everything below was verified in the browser + `tsc --noEmit` clean.*
 
+### 2026-11-17 - ITHACA (HackUTA 2026) is the lead project card (#87)
+
+ITHACA, built at HackUTA 2026 with Adam Absa (game), Abdul rahman Jaffal (body tracking) and
+Hesham (server), joins as the newest Hackathons entry and the first Lab card, ahead of LAND. The
+owner built the call agent. Featured count goes from 5 to 6, the cap.
+
+- **Shipped** (`dcf9e8d`, data and assets only). New first entry in `projects` with a 7-item
+  carousel: cover, the YouTube cut (`2btQ1YJmPD8`), pinned, call, Quartermaster, weapon in hand,
+  and a motion-graphic frame, all copied from `hackuta-26/event/devpost/gallery-v2/` at 1500x1000.
+  All six images use `fit: "contain"`: the plan had cover and call on `cover`, but the tall card
+  box cut their text mid-word ("IOR GODFREY IS ON THE LINE"), so they moved to `contain` at build
+  (the plan's own fallback). No ITHACA mark existed, so the icon is a 256x256 crop of the
+  trailer's helmet render, crest included (owner pick B). Three new `techIcons`: Chert (its PNG
+  mark), LiveKit (Simple Icons in `#1c1917`, since its brand white vanishes on the chip),
+  TypeScript.
+- **Honest copy.** No MongoDB, deployment, speech-to-text or prize; teammates credited by name;
+  the generated Quartermaster face and the motion graphic say so in their alt text. The
+  tech-stack diagram stays out because it shows MongoDB.
+- **Verified.** Desktop (1842) and phone width (390, a same-origin iframe, measured in the same
+  call): Lab order ITHACA, LAND, CometAdvisor, Remix, Nudge, TechAssist; all 7 slides load in
+  order; the YouTube slide mounts `/embed/2btQ1YJmPD8` only when active and played on click;
+  7 dots clear the arrow at phone width; four chips show marks and the LiveKit hover reads its
+  name; GitHub and Devpost links return 200 (Devpost page title "ITHACA CALLING"); `/projects`
+  shows ITHACA first under "Hackathons and sprints" with `Nov 2026`, and it expands to the full
+  description; `scrollWidth` 390 on both pages; whole homepage scrolled, no broken image.
+  `tsc --noEmit` clean. No build figure: this repo's full check has no page count.
+- **Edited images.** The game HUD's six middle dots (four images) are painted out with a
+  small patch of the blank background beside each; nothing else in the pixels changed, and
+  the alt text never quotes the HUD. Patch coordinates are in the #87 plan, Step 1b.
+- **Known, accepted.** `chert.png` is 192x200, so the 20x20 chip draws it about 4% squashed
+  (under 1px). The five patched JPEGs were re-encoded at quality 92.
+  `videoUrl` is set but does not render while `media` is set.
+- **Also landed.** The profile README has an ITHACA line; `docs/PROJECTS.md` has a `hackuta-26` row.
+
 ### 2026-11-11 - Visual rule and headless Chrome gotcha use per-worktree ports (#86)
 
 Left over from #77: two lines still used fixed ports after the full check moved to a port per

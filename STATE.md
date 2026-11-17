@@ -1,10 +1,15 @@
 ---
 glass: ""
 status: in-progress
-last_worked_on: 2026-11-11
+last_worked_on: 2026-11-17
 next_action: "none: no ticket is ready-for-agent"
 blocked_on: ""
 phase: >-
+  #87 (ITHACA, HackUTA 2026, as the lead project card) shipped and closed 2026-11-17: ITHACA is
+  the first Lab card, ahead of LAND, and the first hackathon on /projects. Its carousel has 7
+  slides, the YouTube cut included, and its chips show Chert, LiveKit and TypeScript marks.
+  Featured count is 6, the cap. The profile README and docs/PROJECTS.md list it too. The work
+  queue is empty again, so next_action names none.
   #86 (Visual rule and headless Chrome gotcha use per-worktree ports) shipped and closed 2026-11-11,
   EMPTYING THE WORK QUEUE: only the pinned map #35 stays open. Previews now open on the full check's
   port, and headless Chrome runs on 9222 plus the issue number and stops by its PID, never by name.
@@ -247,8 +252,8 @@ Archive: `docs/HISTORY.md`. Queue: GitHub Issues (`gh issue list`). Protocol: `A
 
 ## Now
 
-- Nothing is mid-flight. The work queue is empty except the pinned map #35; feel pass #53, the
-  council-climb ship and all its follow-ups (#77, #83 to #86) are closed and on main.
+- Nothing is mid-flight. The work queue is empty except the pinned map #35; #87 (ITHACA) and
+  everything before it are closed and on main.
 - Map issue #35 is pinned; regenerate `docs/decision-map.html`
   at every ticket close (command in AGENTS.md, "Question tickets").
 - Pre-existing tree items (owner's, don't touch): unstaged deletion of

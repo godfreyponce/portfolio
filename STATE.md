@@ -5,6 +5,12 @@ last_worked_on: 2026-12-01
 next_action: "none: no ticket is ready-for-agent"
 blocked_on: ""
 phase: >-
+  #89 (project media carousel, Speak Up on real photos) shipped and closed 2026-12-01: every
+  project card keeps the live carousel and gains a caption panel under the picture, an n / N
+  counter and arrows that show on touch screens; both enlarged views show the caption, the
+  counter and Prev/Next. Speak Up now has seven WebP photos and screens in story order, with
+  captions. #90 (captions for the other cards) and #91 (StickmanRunner hydration mismatch) were
+  filed during the build, not green-lit, so next_action names none.
   #88 (Speak Up, HackEdge 2026, 1st place Track 3, as the lead project card) shipped and closed
   2026-12-01: Speak Up is the first Lab card, ahead of ITHACA, and the first hackathon on
   /projects. Its carousel has 5 local slides, and its chips show ONNX Runtime, llama.cpp and
@@ -257,8 +263,8 @@ Archive: `docs/HISTORY.md`. Queue: GitHub Issues (`gh issue list`). Protocol: `A
 
 ## Now
 
-- Nothing is mid-flight. The work queue is empty except the pinned map #35; #88 (Speak Up) and
-  everything before it are closed and on main.
+- Nothing is mid-flight. #89 (project media carousel) and everything before it are closed and
+  on main. Open besides the pinned map #35: #90 and #91, filed during #89, not green-lit.
 - Map issue #35 is pinned; regenerate `docs/decision-map.html`
   at every ticket close (command in AGENTS.md, "Question tickets").
 - Pre-existing tree items (owner's, don't touch): unstaged deletion of

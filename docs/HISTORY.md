@@ -11,6 +11,49 @@ scroll-driven stickman, scroll-stacking Lab cards, crossfading carousel, retina-
 images, GitHub contribution heatmap, brand icons on tech tags, Signal card removed.
 Everything below was verified in the browser + `tsc --noEmit` clean.*
 
+### 2026-12-01 - Project media: caption panel, counter and touch arrows on every card; Speak Up on real photos (#89)
+
+Every project card's carousel keeps the live look (full-width picture, swipe, trackpad, keys,
+round arrows) and gains a caption panel under the picture, a counter, and arrows that show on
+touch screens. Speak Up's slides are now seven real photos and screens in story order, with
+captions. The pick took eight preview shapes: four new layouts (A to D), three versions of D, and
+three refinements of the live carousel; the owner chose the live carousel with a light caption
+panel, because it matched the page and a picture with text under it is how genesiating.com shows
+work.
+
+- **Shipped** (`05fe45c`, `e055f85`, `bcd3bfa`, `33afd07`, `9c371d9`, merged in `9aa7530`).
+  `MediaItem.caption` (optional, separate from alt). Speak Up: device, child view, therapist view,
+  end screen, inside the case, Track 3 results, team; seven WebP files from the owner's photo set
+  (not re-encoded, no EXIF or GPS); the five #88 PNGs deleted. `fit: "contain"` on LAND's
+  dashboard, CometAdvisor's logo and screenshot, Nudge's logo and screenshot and Jira-Alerts' flow,
+  so no screenshot is cropped. Contained pictures lost their `p-6`.
+- **The card.** Multi-slide or captioned cards: the picture sits flush to the top, the full
+  caption wraps in a white panel under it (`text-sm text-ink-muted`, hairline rule between), dots
+  and a `font-mono` `n / N` counter at the panel's foot. In the homepage stack's fixed 440px frame
+  each picture takes its own shape (read on load) and shrinks only as far as the caption needs; on
+  phones, the reduced-motion grid and `/projects`, `stageClassName` fixes the picture box
+  (`aspect-video`, `aspect-[3/2]`) and the panel sits below it, so the picture keeps its full
+  size. Arrows: 44px tap target, hover or focus with a mouse, always on `(hover: none)`. Slides
+  past the next one are not mounted until reached; the first picture loads eagerly. Video
+  (jiraPlane) plays only on its own slide and only without reduced motion, with a 44px
+  Pause/Play button beside (never inside) the zoom button.
+- **The enlarged view.** Both lightboxes show the caption (else the title), wrapped, under the
+  picture, and a counter; all their buttons are 44px. The homepage one gained Prev/Next buttons
+  (hidden at the ends, YouTube slides stepped over, counter over enlargeable slides only) and a
+  Tab trap that cycles its controls. Videos get native controls.
+- **Verified** (headless Chrome over CDP, `innerWidth` read in the same call): homepage stack at
+  1280 (Speak Up 1 / 7 to 3 / 7 by button and ArrowRight; LAND and CometAdvisor show no caption
+  line); lightbox opened on slide 3, paged to 4, Escape returned focus to slide 4's button and the
+  card read 4 / 7; LAND's lightbox stepped over the YouTube slide (1 / 6 to 2 / 6); real Tab and
+  Shift+Tab cycled Close, Previous, Next; `/projects` lightbox opened on slide 1 and paged to the
+  never-mounted slide 5, which showed; jiraPlane's video played on its slide, real mouse clicks on
+  Pause/Play toggled it and never opened the overlay, controls in the overlay; reduced motion: one
+  page step landed at 2 / 7. At 375 wide: homepage picture 327x184 (16:9) and `/projects` 311x207
+  (3:2) with the panel below; arrows opacity 1 under touch emulation. `tsc --noEmit` clean;
+  `next build` clean, Build 7/7 pages.
+- **Filed:** #90 (captions for the other cards, whose panel shows only dots until then), #91
+  (StickmanRunner hydration mismatch, pre-existing).
+
 ### 2026-12-01 - Speak Up (HackEdge 2026, 1st place Track 3) is the lead project card (#88)
 
 Speak Up, the offline speech screener built at HackEdge 2026 with Rafael Amador (board) and Lexi

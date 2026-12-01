@@ -70,6 +70,9 @@ export const techIcons: Record<string, string> = {
   Chert: "/tech/chert.png",
   LiveKit: "/tech/livekit.svg",
   TypeScript: "/tech/typescript.svg",
+  "ONNX Runtime": "/tech/onnx.svg",
+  "llama.cpp": "/tech/llamacpp.png",
+  "Texas Instruments": "/tech/texasinstruments.png",
 };
 
 // Section order and visitor-facing labels for /projects (#36). Copy mirrors the profile README;
@@ -82,6 +85,27 @@ export const GROUPS: { key: ProjectGroup; label: string; tab: string }[] = [
 ];
 
 export const projects: Project[] = [
+  {
+    title: "Speak Up",
+    description:
+      "A speech screener for school speech therapists that runs on a Texas Instruments board with the internet unplugged. A kid says short words with the r sound, a small model I trained (Arti) calls each r right or wrong, and the therapist checks every call and gets a tally plus a short note from a language model on the same board. It screens, it doesn't diagnose. Won 1st place in Track 3 at HackEdge 2026 (UT Dallas ECE and Texas Instruments). Built with Rafael Amador on the board and Lexi Marsh on the speech side.",
+    shortDesc: "An offline speech screener for school speech therapists. 1st place in Track 3 at HackEdge 2026.",
+    cardUsesShortDesc: true,
+    group: "hackathons",
+    featured: true,
+    tags: ["Python", "ONNX Runtime", "llama.cpp", "Texas Instruments"],
+    status: "hackathon",
+    date: "November 2026",
+    githubLink: "https://github.com/godfreyponce/speakup-hackedge-2026",
+    iconSrc: "/projects/speakup/LOGO.png",
+    media: [
+      { type: "image", src: "/projects/speakup/speakup-child-screen.png", alt: "The child's screen in demo mode: the word rabbit with its picture, a microphone, and the buddy saying Your turn!", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-slp-review.png", alt: "The speech therapist's screen in demo mode for the word rabbit: Arti's call, the measured gap between two resonances, and Agree and Disagree buttons. The therapist's call decides.", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-evidence.png", alt: "The evidence under each call, in demo mode on a computer-made test clip: the part of the recording Arti scored, and a picture of the sound.", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-summary.png", alt: "The end screen in demo mode: the result, a fixed practice note for the family in English and Spanish, and Arti's call next to the therapist's for each word.", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-sound-picture.png", alt: "Frame from the team's explainer video, not a screenshot. In a good r, as in rabbit, the third resonance drops toward the second. In wabbit it stays high.", fit: "contain" },
+    ],
+  },
   {
     title: "ITHACA",
     description:
@@ -200,7 +224,7 @@ export const projects: Project[] = [
       "A native iOS assistant for data center technicians with 'scan-to-solution' QR navigation.",
     shortDesc: "A native iOS assistant with scan-to-solution QR navigation for data center techs.",
     group: "hackathons",
-    featured: true,
+    featured: false,
     tags: ["SwiftUI", "Auth0", "Figma"],
     status: "hackathon",
     date: "October 2025",

@@ -99,11 +99,13 @@ export const projects: Project[] = [
     githubLink: "https://github.com/godfreyponce/speakup-hackedge-2026",
     iconSrc: "/projects/speakup/LOGO.png",
     media: [
-      { type: "image", src: "/projects/speakup/speakup-child-screen.png", alt: "The child's screen in demo mode: the word rabbit with its picture, a microphone, and the buddy saying Your turn!", fit: "contain" },
-      { type: "image", src: "/projects/speakup/speakup-slp-review.png", alt: "The speech therapist's screen in demo mode for the word rabbit: Arti's call, the measured gap between two resonances, and Agree and Disagree buttons. The therapist's call decides.", fit: "contain" },
-      { type: "image", src: "/projects/speakup/speakup-evidence.png", alt: "The evidence under each call, in demo mode on a computer-made test clip: the part of the recording Arti scored, and a picture of the sound.", fit: "contain" },
-      { type: "image", src: "/projects/speakup/speakup-summary.png", alt: "The end screen in demo mode: the result, a fixed practice note for the family in English and Spanish, and Arti's call next to the therapist's for each word.", fit: "contain" },
-      { type: "image", src: "/projects/speakup/speakup-sound-picture.png", alt: "Frame from the team's explainer video, not a screenshot. In a good r, as in rabbit, the third resonance drops toward the second. In wabbit it stays high.", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-device.webp", alt: "The Speak Up device: a screen in a black 3D-printed case, with a moon, stars and a tree cut into the faceplate", caption: "The device. Everything runs on the board inside, with the internet unplugged.", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-child-view.webp", alt: "The child's screen in demo mode: a felt meadow, the word rabbit on a card with its picture, a microphone, and a bunny saying Your turn!", caption: "What the child sees while the microphone listens (demo mode, no child's data)", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-slp-review.webp", alt: "The speech therapist's screen in demo mode for the word rabbit: Arti's call, the measured gap between two resonances, and Agree and Disagree buttons.", caption: "The therapist checks every call Arti makes. Their call decides.", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-summary.webp", alt: "The end screen in demo mode: the result, a fixed practice note for the family in English and Spanish, and Arti's call next to the therapist's for each word.", caption: "The end screen: a tally, a note for the family, and each word's two calls", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-inside.webp", alt: "Top view of the open case: the Texas Instruments SK-AM62B board, a Raspberry Pi with an add-on board, a small amplifier on a breadboard, and the lid beside it", caption: "Inside the case: the Texas Instruments board, and a Raspberry Pi for the therapist's screen", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-results.webp", alt: "Photo of the projected Track 3 results slide at HackEdge 2026: Speak Up ranked first, with Godfrey Ponce, Alexis Marsh and Rafael Amador, above three other teams", caption: "The Track 3 results at HackEdge 2026: Speak Up in first place", fit: "contain" },
+      { type: "image", src: "/projects/speakup/speakup-team.webp", alt: "The Speak Up team beside the UTD HackEdge 2026 poster, with the organizer, a professor, on the left and a UT Dallas graduate researcher", caption: "At the HackEdge 2026 final at UT Dallas", fit: "contain" },
     ],
   },
   {
@@ -149,7 +151,7 @@ export const projects: Project[] = [
     media: [
       { type: "image", src: "/projects/land/land-person-and-box.jpg", alt: "Staged photo of a person lying still on a bedroom floor, with an inset of the real LAND box and its lit ring", fit: "contain" },
       { type: "youtube", src: "", videoId: "tZQrHPPwC6E" },
-      { type: "image", src: "/projects/land/land-dashboard.jpg", alt: "LAND responder dashboard after a simulated 0.82 g quake. Home H000 is the one real box; the other 499 homes on the map are simulated." },
+      { type: "image", src: "/projects/land/land-dashboard.jpg", alt: "LAND responder dashboard after a simulated 0.82 g quake. Home H000 is the one real box; the other 499 homes on the map are simulated.", fit: "contain" },
       { type: "image", src: "/projects/land/land-inside.jpg", alt: "The LAND box opened from above, showing the Raspberry Pi 5 with its Hailo AI HAT, the breadboard of sensors, the speaker and the PIR sensor", fit: "contain" },
       { type: "image", src: "/projects/land/land-architecture.png", alt: "LAND architecture: the box, the event hub, the Nemotron agent, ElevenLabs voice, the alarm rule in code, and the responder dashboard", fit: "contain" },
       { type: "image", src: "/projects/land/land-3d-checks-in.jpg", alt: "3D render, not a photo: the LAND box notices a person lying still on a bedroom floor" },
@@ -171,8 +173,8 @@ export const projects: Project[] = [
     link: "https://www.youtube.com/watch?v=T0LmM8ngKk4",
     iconSrc: "/projects/cometadvisor/LOGO.png",
     media: [
-      { type: "image", src: "/projects/cometadvisor/cometLogo.png", alt: "CometAdvisor logo" },
-      { type: "image", src: "/projects/cometadvisor/comet.png", alt: "CometAdvisor screenshot" },
+      { type: "image", src: "/projects/cometadvisor/cometLogo.png", alt: "CometAdvisor logo", fit: "contain" },
+      { type: "image", src: "/projects/cometadvisor/comet.png", alt: "CometAdvisor screenshot", fit: "contain" },
       { type: "image", src: "/projects/cometadvisor/comet-team.jpg", alt: "HackAI 2026 judge Abhishek Rai with the CometAdvisor team, the app open on a laptop", position: "center 35%" },
       { type: "image", src: "/projects/cometadvisor/comet-hackai.jpg", alt: "The CometAdvisor team presenting at HackAI" },
       { type: "image", src: "/projects/cometadvisor/comet-stack.png", alt: "CometAdvisor tech stack", fit: "contain" },
@@ -212,8 +214,8 @@ export const projects: Project[] = [
     videoUrl: "https://www.youtube.com/watch?v=wPNfufwHK0U",
     iconSrc: "/projects/nudge/LOGO.png",
     media: [
-      { type: "image", src: "/projects/nudge/nudgelogo.jpeg", alt: "Nudge logo" },
-      { type: "image", src: "/projects/nudge/nudge.png", alt: "Nudge screenshot" },
+      { type: "image", src: "/projects/nudge/nudgelogo.jpeg", alt: "Nudge logo", fit: "contain" },
+      { type: "image", src: "/projects/nudge/nudge.png", alt: "Nudge screenshot", fit: "contain" },
       { type: "image", src: "/projects/nudge/nudge-stack.png", alt: "Nudge tech stack", fit: "contain" },
       { type: "youtube", src: "", videoId: "wPNfufwHK0U" },
     ],
@@ -286,7 +288,7 @@ export const projects: Project[] = [
     githubLink: "https://github.com/godfreyponce/Jira-Alerts",
     media: [
       { type: "image", src: "/projects/jira-alerts/jira-alertsLogo.png", alt: "Jira-Alerts banner", fit: "contain" },
-      { type: "image", src: "/projects/jira-alerts/jira-alerts-flow.png", alt: "Jira-Alerts Power Automate flow" },
+      { type: "image", src: "/projects/jira-alerts/jira-alerts-flow.png", alt: "Jira-Alerts Power Automate flow", fit: "contain" },
     ],
   },
   {

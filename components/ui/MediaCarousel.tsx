@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
 import Image from "next/image";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, Pause, Play } from "lucide-react";
 import { motion, useMotionValue, animate, useReducedMotion, type PanInfo } from "framer-motion";
 import CarouselArrow from "@/components/ui/CarouselArrow";
 import MediaLightbox from "@/components/ui/MediaLightbox";
@@ -12,6 +12,9 @@ export interface MediaItem {
   type: "image" | "youtube" | "video";
   src: string;
   alt?: string;
+  /** The visible caption under the picture. Separate from alt: alt says what it shows, the
+   *  caption says why it matters. */
+  caption?: string;
   videoId?: string;
   fit?: "cover" | "contain";
   /** "cover" only: CSS object-position, e.g. "center 65%" to show more of the bottom. */
@@ -26,6 +29,10 @@ interface MediaCarouselProps {
   /** Click-to-enlarge. Off by default. "slideshow" is the /projects overlay with paging (#49);
    *  "single" enlarges one slide with no paging, the homepage Lab card (#64). */
   expandable?: "slideshow" | "single";
+  /** Sizes the picture box, e.g. "aspect-video". The caption panel then sits below it and the
+   *  carousel grows to fit, so a phone's picture keeps its full size. Without it the carousel
+   *  fills a fixed-height frame and each picture takes its own shape inside (#89). */
+  stageClassName?: string;
 }
 
 export const IMAGE_SIZES = "(max-width: 767px) 100vw, 500px";
@@ -44,11 +51,21 @@ const DRAG_ELASTIC = 0.2;
 export const WHEEL_FIRE_PX = 40;
 export const WHEEL_QUIET_MS = 150;
 
-export default function MediaCarousel({ items, title, expandable }: MediaCarouselProps) {
+export default function MediaCarousel({ items, title, expandable, stageClassName }: MediaCarouselProps) {
   const [current, setCurrent] = useState(0);
   const [maxDrag, setMaxDrag] = useState(0);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
+  // Slides past `reach` are not mounted yet: the first loads with the page, each later one once
+  // the visitor reaches the slide before it. Their boxes stay, so the track still measures.
+  const [reach, setReach] = useState(1);
+  // Each picture's own width / height, read when it loads, so its box fits it with no band.
+  const [ratios, setRatios] = useState<Record<number, number>>({});
+  // A visitor's play or pause per video slide; without one, video plays unless motion is reduced.
+  const [videoChoice, setVideoChoice] = useState<Record<number, boolean>>({});
+  const videos = useRef<(HTMLVideoElement | null)[]>([]);
+  // The lightbox closes onto a slide that may mount in the same update, so focus moves after render.
+  const pendingFocus = useRef<number | null>(null);
   const ytFrame = useRef<HTMLIFrameElement>(null);
   // A click that ends a drag must not open the lightbox. Set on drag/pan start, cleared a tick
   // after settle so the trailing click still sees it.
@@ -64,12 +81,18 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
 
   const count = items?.length ?? 0;
   const hasMultiple = count > 1;
+  const hasCaptions = items?.some((m) => m.caption) ?? false;
+  // A framed slide sits its picture flush to the top and keeps a panel under it for the caption
+  // and the dots (#89). A lone picture with no caption needs neither and fills the box.
+  const framed = hasMultiple || hasCaptions;
+  const videoOn = (i: number) => videoChoice[i] ?? !reduced;
 
   const snap = (index: number) => {
     const target = Math.max(0, Math.min(count - 1, index));
     if (target !== idx.current) setPlaying(null);
     idx.current = target;
     setCurrent(target);
+    setReach((r) => Math.max(r, target + 1));
     animate(x, -target * step.current, reduced ? { duration: 0 } : SPRING);
   };
   const snapRef = useRef(snap);
@@ -123,7 +146,25 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
     return () => viewport.removeEventListener("wheel", onWheel);
   }, [hasMultiple]);
 
+  useEffect(() => {
+    videos.current.forEach((v, i) => {
+      if (!v) return;
+      if (i === current && videoOn(i)) v.play().catch(() => {});
+      else v.pause();
+    });
+  });
+
+  useEffect(() => {
+    if (pendingFocus.current === null) return;
+    slideButtons.current[pendingFocus.current]?.focus();
+    pendingFocus.current = null;
+  });
+
   if (!items || items.length === 0) return null;
+
+  const fitBox = (i: number, w: number, h: number) => {
+    if (w > 0 && h > 0) setRatios((r) => (r[i] ? r : { ...r, [i]: w / h }));
+  };
 
   const settle = (_: unknown, info: PanInfo) => {
     const power = Math.abs(info.offset.x) * info.velocity.x;
@@ -152,14 +193,14 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
 
   return (
     <div
-      className="group/carousel relative h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
+      className="group/carousel relative flex h-full w-full flex-col outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
       role="region"
       aria-roledescription="carousel"
       aria-label={title}
       tabIndex={hasMultiple ? 0 : undefined}
       onKeyDown={hasMultiple ? onKeyDown : undefined}
     >
-      <div ref={viewportRef} className="relative h-full w-full overflow-hidden">
+      <div ref={viewportRef} className="relative w-full flex-1 overflow-hidden">
         {/* All slides stay mounted so images preload; the track slides horizontally. Every slide
             fills the frame: the #47 peek gutters read as a clipped slab in the homepage card's
             half-width column, so they came back out (#48). */}
@@ -180,15 +221,21 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
         >
           {items.map((item, i) => {
             const active = i === current;
+            const onLoad = (e: SyntheticEvent<HTMLImageElement>) =>
+              fitBox(i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight);
             const picture =
-              item.type === "video" ? (
+              i > reach ? null : item.type === "video" ? (
                 <video
+                  ref={(el) => {
+                    videos.current[i] = el;
+                  }}
                   src={item.src}
                   poster={item.poster}
-                  autoPlay
                   muted
                   loop
                   playsInline
+                  preload="metadata"
+                  onLoadedMetadata={(e) => fitBox(i, e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
                   aria-label={item.alt || title}
                   className="h-full w-full object-cover"
                 />
@@ -209,9 +256,11 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
                     alt={item.alt || title}
                     fill
                     draggable={false}
-                    className="object-contain p-6"
+                    className="object-contain"
                     quality={90}
                     sizes={IMAGE_SIZES}
+                    loading={i === 0 ? "eager" : undefined}
+                    onLoad={onLoad}
                   />
                 </>
               ) : (
@@ -224,72 +273,108 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
                   style={item.position ? { objectPosition: item.position } : undefined}
                   quality={90}
                   sizes={IMAGE_SIZES}
+                  loading={i === 0 ? "eager" : undefined}
+                  onLoad={onLoad}
                 />
               );
             return (
               <div
                 key={`${item.src}-${i}`}
-                className={`relative h-full w-full shrink-0 select-none ${
-                  active ? "" : "pointer-events-none"
-                }`}
+                className={`relative flex h-full w-full shrink-0 select-none flex-col ${
+                  framed ? "bg-surface-raised" : ""
+                } ${active ? "" : "pointer-events-none"}`}
                 aria-hidden={!active}
               >
-                {item.type === "youtube" && item.videoId ? (
-                  active ? (
-                    <>
-                      <iframe
-                        ref={ytFrame}
-                        className="h-full w-full border-0"
-                        src={`https://www.youtube.com/embed/${item.videoId}?autoplay=0&mute=1&controls=1&loop=1&playlist=${item.videoId}&enablejsapi=1`}
-                        title={title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                      {/* Pointer events that start inside a cross-origin iframe never reach the
-                          track, so this layer catches them until the first click hands the video
-                          to YouTube. */}
-                      {hasMultiple && playing !== i && (
-                        <div
-                          aria-hidden
-                          className="absolute inset-0 cursor-pointer"
-                          onClick={() => {
-                            if (dragged.current) return;
-                            setPlaying(i);
-                            ytFrame.current?.contentWindow?.postMessage(
-                              JSON.stringify({ event: "command", func: "playVideo", args: [] }),
-                              "https://www.youtube.com",
-                            );
-                          }}
+                <div
+                  className={`relative w-full overflow-hidden ${
+                    stageClassName
+                      ? `${stageClassName} ${framed ? "border-b border-rule" : ""}`
+                      : framed
+                        ? "min-h-0 flex-[0_1_auto] border-b border-rule"
+                        : "h-full"
+                  }`}
+                  style={framed && !stageClassName ? { aspectRatio: ratios[i] ?? 16 / 9 } : undefined}
+                >
+                  {item.type === "youtube" && item.videoId ? (
+                    active ? (
+                      <>
+                        <iframe
+                          ref={ytFrame}
+                          className="h-full w-full border-0"
+                          src={`https://www.youtube.com/embed/${item.videoId}?autoplay=0&mute=1&controls=1&loop=1&playlist=${item.videoId}&enablejsapi=1`}
+                          title={title}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
                         />
-                      )}
-                    </>
-                  ) : null
-                ) : item.src ? (
-                  expandable ? (
+                        {/* Pointer events that start inside a cross-origin iframe never reach the
+                            track, so this layer catches them until the first click hands the video
+                            to YouTube. */}
+                        {hasMultiple && playing !== i && (
+                          <div
+                            aria-hidden
+                            className="absolute inset-0 cursor-pointer"
+                            onClick={() => {
+                              if (dragged.current) return;
+                              setPlaying(i);
+                              ytFrame.current?.contentWindow?.postMessage(
+                                JSON.stringify({ event: "command", func: "playVideo", args: [] }),
+                                "https://www.youtube.com",
+                              );
+                            }}
+                          />
+                        )}
+                      </>
+                    ) : null
+                  ) : item.src ? (
+                    expandable ? (
+                      <button
+                        type="button"
+                        ref={(el) => {
+                          slideButtons.current[i] = el;
+                        }}
+                        tabIndex={active ? 0 : -1}
+                        onClick={() => {
+                          if (dragged.current) return;
+                          setLightbox(i);
+                        }}
+                        aria-label={`Open ${item.alt || title} in a larger view`}
+                        className="relative block h-full w-full cursor-zoom-in outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink/40"
+                      >
+                        {picture}
+                      </button>
+                    ) : (
+                      picture
+                    )
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-ink-faint">
+                      <ImageIcon size={36} strokeWidth={1.5} />
+                      <span className="text-xs font-mono uppercase tracking-widest opacity-60">
+                        {item.alt || "Drop image here"}
+                      </span>
+                    </div>
+                  )}
+                  {item.type === "video" && picture && (
+                    // A sibling of the zoom button, never inside it, so it cannot open the lightbox.
                     <button
                       type="button"
-                      ref={(el) => {
-                        slideButtons.current[i] = el;
-                      }}
                       tabIndex={active ? 0 : -1}
-                      onClick={() => {
-                        if (dragged.current) return;
-                        setLightbox(i);
-                      }}
-                      aria-label={`Open ${item.alt || title} in a larger view`}
-                      className="relative block h-full w-full cursor-zoom-in outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink/40"
+                      onClick={() => setVideoChoice((c) => ({ ...c, [i]: !videoOn(i) }))}
+                      aria-label={videoOn(i) ? "Pause video" : "Play video"}
+                      className="group/pause absolute bottom-1 right-1 z-10 flex h-11 w-11 items-center justify-center outline-none"
                     >
-                      {picture}
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-rule bg-surface-raised/80 text-ink-muted backdrop-blur-sm group-focus-visible/pause:ring-2 group-focus-visible/pause:ring-ink/40">
+                        {videoOn(i) ? <Pause size={14} /> : <Play size={14} />}
+                      </span>
                     </button>
-                  ) : (
-                    picture
-                  )
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-ink-faint">
-                    <ImageIcon size={36} strokeWidth={1.5} />
-                    <span className="text-xs font-mono uppercase tracking-widest opacity-60">
-                      {item.alt || "Drop image here"}
-                    </span>
+                  )}
+                </div>
+                {framed && (
+                  <div
+                    className={`${stageClassName ? "flex-none" : "flex-[1_0_auto]"} px-4 pt-2.5 text-sm text-ink-muted ${
+                      hasMultiple ? "pb-9" : "pb-3"
+                    }`}
+                  >
+                    {item.caption && <p>{item.caption}</p>}
                   </div>
                 )}
               </div>
@@ -303,17 +388,22 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
           {current > 0 && <CarouselArrow direction="prev" onClick={() => snap(idx.current - 1)} />}
           {current < count - 1 && <CarouselArrow direction="next" onClick={() => snap(idx.current + 1)} />}
 
-          <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5">
-            {items.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => snap(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-200 ${
-                  i === current ? "w-4 bg-ink" : "w-1.5 bg-ink-faint hover:bg-ink-subtle"
-                }`}
-              />
-            ))}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-9 items-center justify-center">
+            <div className="pointer-events-auto flex items-center gap-1.5">
+              {items.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => snap(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  className={`h-1.5 rounded-full transition-all duration-200 ${
+                    i === current ? "w-4 bg-ink" : "w-1.5 bg-ink-faint hover:bg-ink-subtle"
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="absolute right-4 font-mono text-[11px] tracking-[0.08em] text-ink-subtle tabular-nums">
+              {current + 1} / {count}
+            </span>
           </div>
         </>
       )}
@@ -326,7 +416,7 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
           onClose={(closeIndex) => {
             setLightbox(null);
             snap(closeIndex);
-            slideButtons.current[closeIndex]?.focus();
+            pendingFocus.current = closeIndex;
           }}
         />
       )}
@@ -339,10 +429,10 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
           onClose={(closeIndex) => {
             setLightbox(null);
             snap(closeIndex);
-            // Every slide stays mounted, so the button to return focus to already exists and
-            // this can run now. Deferring it to a frame would strand focus on <body> whenever
-            // the tab is hidden, since requestAnimationFrame does not fire there.
-            slideButtons.current[closeIndex]?.focus();
+            // Focus moves in an effect after this render, when the slide's button exists. A
+            // frame would strand focus on <body> in a hidden tab: requestAnimationFrame does not
+            // fire there.
+            pendingFocus.current = closeIndex;
           }}
         />
       )}

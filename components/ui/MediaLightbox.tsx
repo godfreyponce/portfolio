@@ -23,16 +23,16 @@ interface MediaLightboxProps {
 
 // Everything the Tab trap should cycle through. iframe included: browsers put embeds in the
 // tab order, and skipping it would let Tab walk out of the dialog.
-const FOCUSABLE = 'button, a[href], iframe, [tabindex]:not([tabindex="-1"])';
+export const FOCUSABLE = 'button, a[href], iframe, [tabindex]:not([tabindex="-1"])';
 
 // The stage is the panel width less its padding, capped by the panel's own max width.
 const IMAGE_SIZES = "(max-width: 1200px) 92vw, 1100px";
 
 // CarouselArrow's chrome, copied rather than reused: its opacity-0 /
 // group-hover/carousel:opacity-100 pair hangs off the carousel's group class, which does not
-// exist inside the overlay, so the buttons would never appear.
-const BUTTON =
-  "flex h-8 w-8 items-center justify-center rounded-full border border-rule bg-surface-raised/80 text-ink-muted outline-none backdrop-blur-sm transition-colors hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-ink/40";
+// exist inside the overlay, so the buttons would never appear. 44px: a touch target (#89).
+export const BUTTON =
+  "flex h-11 w-11 items-center justify-center rounded-full border border-rule bg-surface-raised/80 text-ink-muted outline-none backdrop-blur-sm transition-colors hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-ink/40";
 
 // The image stage is two layers in one fill + object-contain box. The bottom one is the exact
 // request the carousel already made (same src, same sizes, same quality), so it comes from the
@@ -282,6 +282,7 @@ export default function MediaLightbox({ items, title, startIndex, onClose }: Med
                   muted
                   loop
                   playsInline
+                  controls
                   aria-label={item.alt || title}
                   className="h-full w-full object-contain"
                 />
@@ -321,7 +322,7 @@ export default function MediaLightbox({ items, title, startIndex, onClose }: Med
         </div>
 
         <div className="flex flex-none items-center justify-between gap-3 border-t border-rule px-4 py-3">
-          <span className="truncate text-sm font-medium text-ink">{title}</span>
+          <span className="text-sm font-medium text-ink">{item.caption || title}</span>
           <span className="flex-none text-xs tabular-nums text-ink-subtle">
             {index + 1} / {count}
           </span>

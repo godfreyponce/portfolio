@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
-import { ImageStage } from "@/components/ui/MediaLightbox";
+import { BUTTON, FOCUSABLE, ImageStage } from "@/components/ui/MediaLightbox";
 import {
   SWIPE_DISTANCE,
   SWIPE_POWER,
@@ -36,8 +36,12 @@ export default function SingleLightbox({ items, title, startIndex, onClose }: Si
   const reduced = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const multiple = items.filter(enlargeable).length > 1;
+  const shown = items.filter(enlargeable);
+  const multiple = shown.length > 1;
   const item = items[index];
+  const pos = shown.indexOf(item) + 1;
+  const hasPrev = items.slice(0, index).some(enlargeable);
+  const hasNext = items.slice(index + 1).some(enlargeable);
 
   // Freshest values for the document-level key handler without re-binding it every render.
   const state = useRef({ index, onClose });
@@ -73,10 +77,9 @@ export default function SingleLightbox({ items, title, startIndex, onClose }: Si
     };
   }, []);
 
-  // Initial focus, Escape, arrow paging, and a one-control Tab trap: the close button is the
-  // only focusable node, so keeping focus on it is a preventDefault. Document-level so the
-  // keys work wherever focus sits. `multiple` and `page` are fixed for the mount, so this
-  // binds once.
+  // Initial focus, Escape, arrow paging, and a Tab trap that cycles the dialog's controls.
+  // Document-level so the keys work wherever focus sits. `multiple` and `page` are fixed for
+  // the mount, so this binds once.
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -84,8 +87,20 @@ export default function SingleLightbox({ items, title, startIndex, onClose }: Si
         e.preventDefault();
         state.current.onClose(state.current.index);
       } else if (e.key === "Tab") {
-        e.preventDefault();
-        closeRef.current?.focus();
+        const root = rootRef.current;
+        if (!root) return;
+        const nodes = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
+        if (nodes.length === 0) return;
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || !root.contains(active))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+          e.preventDefault();
+          first.focus();
+        }
       } else if (multiple && e.key === "ArrowRight") {
         e.preventDefault();
         page(1);
@@ -190,7 +205,7 @@ export default function SingleLightbox({ items, title, startIndex, onClose }: Si
             onClose(index);
           }}
           aria-label="Close enlarged image"
-          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
+          className="absolute right-1.5 top-1.5 z-20 flex h-11 w-11 items-center justify-center text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
         >
           <X size={20} />
         </button>
@@ -222,6 +237,8 @@ export default function SingleLightbox({ items, title, startIndex, onClose }: Si
                   muted
                   loop
                   playsInline
+                  controls
+                  onClick={(e) => e.stopPropagation()}
                   aria-label={label}
                   className="h-full w-full object-contain"
                 />
@@ -230,11 +247,43 @@ export default function SingleLightbox({ items, title, startIndex, onClose }: Si
               )}
             </motion.div>
           </AnimatePresence>
+
+          {hasPrev && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                page(-1);
+              }}
+              aria-label="Previous picture"
+              className={`${BUTTON} absolute left-3 top-1/2 z-10 -translate-y-1/2`}
+            >
+              <ChevronLeft size={16} />
+            </button>
+          )}
+          {hasNext && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                page(1);
+              }}
+              aria-label="Next picture"
+              className={`${BUTTON} absolute right-3 top-1/2 z-10 -translate-y-1/2`}
+            >
+              <ChevronRight size={16} />
+            </button>
+          )}
         </div>
 
-        <span className="max-w-[88vw] truncate font-display text-sm text-ink-muted">
-          {label}
-        </span>
+        <div className="flex max-w-[88vw] items-baseline justify-between gap-4">
+          <span className="font-display text-sm text-ink-muted">{item.caption || title}</span>
+          {multiple && (
+            <span className="flex-none text-xs tabular-nums text-ink-subtle">
+              {pos} / {shown.length}
+            </span>
+          )}
+        </div>
       </motion.div>
     </motion.div>,
     document.body,

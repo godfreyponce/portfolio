@@ -5,6 +5,8 @@ interface CarouselArrowProps {
   onClick: () => void;
 }
 
+// A 44px tap target around the 32px circle. Shown on hover or focus with a mouse, and always on
+// touch screens, which have no hover (#89).
 export default function CarouselArrow({ direction, onClick }: CarouselArrowProps) {
   const isPrev = direction === "prev";
   const Icon = isPrev ? ChevronLeft : ChevronRight;
@@ -12,9 +14,11 @@ export default function CarouselArrow({ direction, onClick }: CarouselArrowProps
     <button
       onClick={onClick}
       aria-label={isPrev ? "Previous slide" : "Next slide"}
-      className={`absolute ${isPrev ? "left-2" : "right-2"} top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-rule bg-surface-raised/80 opacity-0 backdrop-blur-sm transition-opacity hover:bg-surface-raised group-hover/carousel:opacity-100`}
+      className={`group/arrow absolute ${isPrev ? "left-0.5" : "right-0.5"} top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center opacity-0 outline-none transition-opacity group-focus-within/carousel:opacity-100 group-hover/carousel:opacity-100 [@media(hover:none)]:opacity-100`}
     >
-      <Icon size={16} className="text-ink-muted" />
+      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-rule bg-surface-raised/80 backdrop-blur-sm group-hover/arrow:bg-surface-raised group-focus-visible/arrow:ring-2 group-focus-visible/arrow:ring-ink/40">
+        <Icon size={16} className="text-ink-muted" />
+      </span>
     </button>
   );
 }

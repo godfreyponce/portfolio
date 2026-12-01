@@ -74,7 +74,9 @@ export default function ProjectCard({
         className={
           stack
             ? "relative flex h-64 w-full items-center justify-center overflow-hidden bg-surface-sunken md:h-full md:w-[55%]"
-            : `relative flex aspect-video w-full items-center justify-center overflow-hidden bg-surface-sunken ${featured ? "md:aspect-auto md:w-1/2 md:min-h-96" : ""}`
+            : media && media.length > 0
+              ? `relative flex w-full flex-col overflow-hidden bg-surface-sunken ${featured ? "md:w-1/2 md:min-h-96" : ""}`
+              : `relative flex aspect-video w-full items-center justify-center overflow-hidden bg-surface-sunken ${featured ? "md:aspect-auto md:w-1/2 md:min-h-96" : ""}`
         }
       >
         {isUnderConstruction && (
@@ -86,7 +88,14 @@ export default function ProjectCard({
         )}
 
         {media && media.length > 0 ? (
-          <MediaCarousel items={media} title={title} expandable="single" />
+          <MediaCarousel
+            items={media}
+            title={title}
+            expandable="single"
+            stageClassName={
+              stack ? undefined : featured ? "aspect-video md:aspect-auto md:min-h-0 md:flex-1" : "aspect-video"
+            }
+          />
         ) : youtubeId ? (
           <iframe
             className="h-full w-full border-0"

@@ -29,6 +29,10 @@ interface MediaCarouselProps {
   /** Click-to-enlarge. Off by default. "slideshow" is the /projects overlay with paging (#49);
    *  "single" enlarges one slide with no paging, the homepage Lab card (#64). */
   expandable?: "slideshow" | "single";
+  /** Sizes the picture box, e.g. "aspect-video". The caption panel then sits below it and the
+   *  carousel grows to fit, so a phone's picture keeps its full size. Without it the carousel
+   *  fills a fixed-height frame and each picture takes its own shape inside (#89). */
+  stageClassName?: string;
 }
 
 export const IMAGE_SIZES = "(max-width: 767px) 100vw, 500px";
@@ -47,7 +51,7 @@ const DRAG_ELASTIC = 0.2;
 export const WHEEL_FIRE_PX = 40;
 export const WHEEL_QUIET_MS = 150;
 
-export default function MediaCarousel({ items, title, expandable }: MediaCarouselProps) {
+export default function MediaCarousel({ items, title, expandable, stageClassName }: MediaCarouselProps) {
   const [current, setCurrent] = useState(0);
   const [maxDrag, setMaxDrag] = useState(0);
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -189,14 +193,14 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
 
   return (
     <div
-      className="group/carousel relative h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
+      className="group/carousel relative flex h-full w-full flex-col outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
       role="region"
       aria-roledescription="carousel"
       aria-label={title}
       tabIndex={hasMultiple ? 0 : undefined}
       onKeyDown={hasMultiple ? onKeyDown : undefined}
     >
-      <div ref={viewportRef} className="relative h-full w-full overflow-hidden">
+      <div ref={viewportRef} className="relative w-full flex-1 overflow-hidden">
         {/* All slides stay mounted so images preload; the track slides horizontally. Every slide
             fills the frame: the #47 peek gutters read as a clipped slab in the homepage card's
             half-width column, so they came back out (#48). */}
@@ -283,9 +287,13 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
               >
                 <div
                   className={`relative w-full overflow-hidden ${
-                    framed ? "min-h-0 flex-[0_1_auto] border-b border-rule" : "h-full"
+                    stageClassName
+                      ? `${stageClassName} ${framed ? "border-b border-rule" : ""}`
+                      : framed
+                        ? "min-h-0 flex-[0_1_auto] border-b border-rule"
+                        : "h-full"
                   }`}
-                  style={framed ? { aspectRatio: ratios[i] ?? 16 / 9 } : undefined}
+                  style={framed && !stageClassName ? { aspectRatio: ratios[i] ?? 16 / 9 } : undefined}
                 >
                   {item.type === "youtube" && item.videoId ? (
                     active ? (
@@ -361,7 +369,11 @@ export default function MediaCarousel({ items, title, expandable }: MediaCarouse
                   )}
                 </div>
                 {framed && (
-                  <div className={`flex-[1_0_auto] px-4 pt-2.5 text-sm text-ink-muted ${hasMultiple ? "pb-9" : "pb-3"}`}>
+                  <div
+                    className={`${stageClassName ? "flex-none" : "flex-[1_0_auto]"} px-4 pt-2.5 text-sm text-ink-muted ${
+                      hasMultiple ? "pb-9" : "pb-3"
+                    }`}
+                  >
                     {item.caption && <p>{item.caption}</p>}
                   </div>
                 )}

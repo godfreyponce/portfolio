@@ -81,8 +81,8 @@ function ProjectRow({ project }: { project: Project }) {
             <div className="px-2 pb-8 pt-2 sm:pl-16">
               <div className="flex flex-col gap-6 sm:flex-row">
                 {media.length > 0 && (
-                  <div className="relative aspect-[3/2] w-full shrink-0 overflow-hidden rounded-none bg-surface-sunken sm:w-[55%]">
-                    <MediaCarousel items={media} title={title} expandable="slideshow" />
+                  <div className="relative w-full shrink-0 overflow-hidden rounded-none bg-surface-sunken sm:w-[55%] sm:self-start">
+                    <MediaCarousel items={media} title={title} expandable="slideshow" stageClassName="aspect-[3/2]" />
                   </div>
                 )}
                 <div className="flex min-w-0 flex-1 flex-col gap-5">

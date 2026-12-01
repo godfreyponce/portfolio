@@ -1,10 +1,15 @@
 ---
 glass: ""
 status: in-progress
-last_worked_on: 2026-11-17
+last_worked_on: 2026-12-01
 next_action: "none: no ticket is ready-for-agent"
 blocked_on: ""
 phase: >-
+  #88 (Speak Up, HackEdge 2026, 1st place Track 3, as the lead project card) shipped and closed
+  2026-12-01: Speak Up is the first Lab card, ahead of ITHACA, and the first hackathon on
+  /projects. Its carousel has 5 local slides, and its chips show ONNX Runtime, llama.cpp and
+  Texas Instruments marks. TechAssist left the Lab to keep featured at the cap of 6; it stays on
+  /projects. The work queue is empty again, so next_action names none.
   #87 (ITHACA, HackUTA 2026, as the lead project card) shipped and closed 2026-11-17: ITHACA is
   the first Lab card, ahead of LAND, and the first hackathon on /projects. Its carousel has 7
   slides, the YouTube cut included, and its chips show Chert, LiveKit and TypeScript marks.
@@ -252,7 +257,7 @@ Archive: `docs/HISTORY.md`. Queue: GitHub Issues (`gh issue list`). Protocol: `A
 
 ## Now
 
-- Nothing is mid-flight. The work queue is empty except the pinned map #35; #87 (ITHACA) and
+- Nothing is mid-flight. The work queue is empty except the pinned map #35; #88 (Speak Up) and
   everything before it are closed and on main.
 - Map issue #35 is pinned; regenerate `docs/decision-map.html`
   at every ticket close (command in AGENTS.md, "Question tickets").

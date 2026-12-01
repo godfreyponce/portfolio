@@ -11,6 +11,30 @@ scroll-driven stickman, scroll-stacking Lab cards, crossfading carousel, retina-
 images, GitHub contribution heatmap, brand icons on tech tags, Signal card removed.
 Everything below was verified in the browser + `tsc --noEmit` clean.*
 
+### 2026-12-01 - Speak Up (HackEdge 2026, 1st place Track 3) is the lead project card (#88)
+
+Speak Up, the offline speech screener built at HackEdge 2026 with Rafael Amador (board) and Lexi
+Marsh (speech side), joins as the newest Hackathons entry and the first Lab card, ahead of ITHACA.
+The owner trained Arti and built the app and the language model note. TechAssist leaves the Lab
+(`featured: false`) to keep featured at the cap of 6; it stays on /projects.
+
+- **Shipped** (`0c65af0`, data and assets only). New first entry in `projects` with a 5-item
+  carousel: four demo-mode screenshots from the public repo's `docs/img/` (child screen, SLP view,
+  evidence, end screen) and one frame from the walkthrough video (scene 6, 55 s), all `contain`.
+  Icon: `logo-mark.svg` rendered to 256x256. Three new `techIcons`: ONNX Runtime (Simple Icons
+  `onnx`), llama.cpp (its own `llama1-icon-transparent.png`), Texas Instruments (the state mark cut
+  from the Commons logo and padded square, since Simple Icons has none).
+- **Honest copy.** No accuracy figure, no diagnosis, no accelerator, no school use, no prize
+  amount. No scene-12 frame: it prints Arti v2's 268 of 300, which the README's 258 (v0)
+  contradicts. No `link`: it would render as "Live demo" for a project page. No video.
+- **Verified.** Desktop (1434) and phone width (390, a same-origin iframe, measured in the same
+  call): Lab order Speak Up, ITHACA, LAND, CometAdvisor, Remix, Nudge, TechAssist gone from the
+  Lab; all 5 slides load in order, uncropped, 5 dots; the "View project" popover shows the four
+  chips with visible 20x20 marks and the new three name themselves on hover; the only link is
+  GitHub (`speakup-hackedge-2026`), no Live demo or Devpost; `/projects` puts Speak Up first in
+  Hackathons and sprints above ITHACA, `Nov 2026`, "S" icon, full description on expand, and
+  TechAssist still listed. Whole homepage scrolled, no broken images. `tsc --noEmit` clean.
+
 ### 2026-11-17 - ITHACA (HackUTA 2026) is the lead project card (#87)
 
 ITHACA, built at HackUTA 2026 with Adam Absa (game), Abdul rahman Jaffal (body tracking) and

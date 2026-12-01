@@ -12,6 +12,9 @@ export interface MediaItem {
   type: "image" | "youtube" | "video";
   src: string;
   alt?: string;
+  /** The visible caption under the picture. Separate from alt: alt says what it shows, the
+   *  caption says why it matters. */
+  caption?: string;
   videoId?: string;
   fit?: "cover" | "contain";
   /** "cover" only: CSS object-position, e.g. "center 65%" to show more of the bottom. */
